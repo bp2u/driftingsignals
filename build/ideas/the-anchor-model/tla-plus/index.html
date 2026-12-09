@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="TLA+ has a narrow, natural place in the Anchor Model: a Guardian that checks sequences of actions, and for stateful work the Anchor itself.">
+  <title>Where TLA+ fits · The Anchor Model</title>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("theme");
+        var theme = stored || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-copy">
+          <span class="brand-name">Drifting Signals</span>
+          <span class="brand-tagline">I&#39;m just trying to keep up.</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/">Blog entries</a>
+        </nav>
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Toggle dark mode">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M16.8 13.6A7 7 0 0 1 10.4 5a7 7 0 1 0 6.4 8.6Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="site-main">
+    
+<article class="wrap idea-page">
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a href="/">Blog entries</a>
+    <span aria-hidden="true">/</span>
+    <a href="/ideas/the-anchor-model/">The Anchor Model</a>
+    <span aria-hidden="true">/</span>
+    <span>Where TLA+ fits</span>
+  </nav>
+
+  <header class="hub-header">
+    <p class="eyebrow">The Anchor Model</p>
+    <h1>Where TLA+ fits</h1>
+    <p class="byline">
+  By
+  <a href="https://www.linkedin.com/in/brendenportolese/" rel="me noopener noreferrer">Brenden Portolese</a>
+</p>
+  </header>
+
+  <div class="prose">
+    <p>TLA+ has a natural place in the Anchor Model, and it is a narrow one. It is a Guardian that checks sequences of actions, and for some work it is the Anchor itself. It is not a new layer, and most work never needs it.</p>
+<p>The question is worth asking now because the economics of formal specification have changed. For years the cost of writing a spec kept TLA+ inside a small number of infrastructure teams. Language models can now draft one quickly, which changes who can afford it. In a system where agents do the work and humans own the authority, that raises a practical question: where does a spec earn its keep?</p>
+<h2 id="what-tla-checks">What TLA+ checks</h2>
+<p>TLA+ describes a system as a set of states and the steps allowed between them. Its model checker, TLC, explores the reachable sequences of those steps and reports any that break a property you declared.</p>
+<p>Two kinds of property matter:</p>
+<ul>
+<li><strong>Safety:</strong> something bad never happens. Two agents never hold the same claim.</li>
+<li><strong>Liveness:</strong> something good eventually happens. Every remediation reaches a terminal state.</li>
+</ul>
+<p>Two limits matter just as much. TLA+ verifies a design, not the code that implements it. And an exhaustive TLC run is deterministic: the same spec and the same model give the same result every time. The first limit decides where TLA+ does not belong. The second is what lets it be a Guardian.</p>
+<h2 id="a-guardian-that-checks-sequences">A Guardian that checks sequences</h2>
+<p>The most natural fit is a Guardian that validates what agents did against a spec of what they are allowed to do. Schema, assertion, policy and state-diff Guardians each check a moment. They answer one question: is this output, or this action, acceptable right now?</p>
+<p>None of them can say whether a run of individually acceptable actions adds up to an unacceptable behavior. Approve-then-apply is fine. Apply-then-approve is not. Each action passes policy on its own, and only the order is wrong.</p>
+<p>Trace validation closes that gap. Every run already leaves an ordered record of what the agents did. In Keel that record is a hash-chained evidence packet. A trace-checking Guardian replays the record against a TLA+ spec and asks whether it is a behavior the spec allows. The verdict is a pass, or the exact step where the run left the spec.</p>
+<p>This meets the bar for a Guardian. It is deterministic, it involves no model judgment, and its output is evidence. It is also the one use of TLA+ that touches the implementation, because it checks what the system did and not only what the design says.</p>
+<h2 id="a-spec-as-the-anchor">A spec as the Anchor</h2>
+<p>For work that is a state machine, a TLA+ spec is an Anchor with machine-checkable meaning. An Anchor is the human-owned statement of what should be true. Most Anchors are prose: a ticket, a requirement, a policy.</p>
+<p>Prose works until the work is an approval workflow, a locking scheme or a remediation protocol. There, prose is ambiguous in exactly the places where concurrency bugs live. A spec removes the ambiguity before any agent writes code against it.</p>
+<p>The division of labor follows the model's authority split. An agent drafts the spec. A human decision authority owns the invariants. Invariants are few and short, so someone who would never write a spec can still review them.</p>
+<p>The risk is circular verification. An agent that writes both the spec and the invariants has only checked its own assumptions. The invariants have to come from the human, or be approved by one.</p>
+<h2 id="the-engines-own-protocol">The engine's own protocol</h2>
+<p>The orchestration layer is itself a concurrent system, which makes it the kind of design TLA+ was built to check. Agents claim work against Anchors. Guardians gate transitions. Humans approve or reject. Retries and timeouts interleave with all of it.</p>
+<p>Three properties are worth stating formally:</p>
+<ul>
+<li>No two agents hold the same claim.</li>
+<li>No change is applied without its Guardian verdicts.</li>
+<li>Every run ends as completed, rejected or escalated.</li>
+</ul>
+<p>The spec is small next to the engine it describes. A governance product that can show a checked model of its own core also has an easier conversation about trust.</p>
+<h2 id="where-it-would-be-forced">Where it would be forced</h2>
+<p>TLA+ is the wrong tool in four places, and using it there adds ceremony without adding safety.</p>
+<ul>
+<li><strong>Ordinary feature work.</strong> Most Anchors are not state machines. A spec for a form, a report or a simple endpoint verifies nothing worth verifying.</li>
+<li><strong>Code correctness.</strong> A passing model says the design is sound. It says nothing about the code. Only trace checking connects the two, and only for runs that happened.</li>
+<li><strong>Point-in-time policy.</strong> Policy-as-code already answers whether an action is allowed now. Rewriting those rules in TLA+ gains nothing.</li>
+<li><strong>A mandatory gate.</strong> A spec should be opt-in per Anchor. It belongs after the point-in-time Guardians are in place, not ahead of them.</li>
+</ul>
+<h2 id="where-to-start">Where to start</h2>
+<p>Automated remediation is the first target, because its requirements are already temporal. Never act twice on the same resource for the same finding. Never apply a change without a recorded approval. Always reach a terminal state.</p>
+<p>A first trial can stay small:</p>
+<ol>
+<li>Write a spec for one remediation workflow.</li>
+<li>Have a human own three invariants.</li>
+<li>Run the trace-checking Guardian over existing evidence in report-only mode.</li>
+</ol>
+<p>One out-of-order run found this way justifies the spec. If the Guardian finds nothing, the cost was one spec and three invariants.</p>
+<p>The test for any new mechanism in the Anchor Model is whether it keeps authority with humans and verification deterministic. Used this narrowly, TLA+ does both.</p>
+  </div>
+</article>
+
+  </main>
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="byline">
+  By
+  <a href="https://www.linkedin.com/in/brendenportolese/" rel="me noopener noreferrer">Brenden Portolese</a>
+</p>
+    </div>
+  </footer>
+  <script src="/static/js/theme.js" defer></script>
+</body>
+</html>
